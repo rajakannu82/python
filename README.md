@@ -2,9 +2,10 @@
 
 A Streamlit app that generates images locally with Hugging Face's
 [`stabilityai/sd-turbo`](https://huggingface.co/stabilityai/sd-turbo) model.
-The model files are downloaded from Hugging Face the first time the app runs
-and then reused from the local Hugging Face cache. An internet connection is
-needed for the initial download.
+The model files are downloaded from Hugging Face into the project-root
+`models/sd-turbo` folder when the app starts. The app loads the pipeline from
+that local folder when generating an image. An internet connection is needed
+for the initial download.
 
 ## Setup
 

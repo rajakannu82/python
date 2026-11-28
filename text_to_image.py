@@ -1,19 +1,27 @@
 from io import BytesIO
+from pathlib import Path
 
 import streamlit as st
 import torch
 from diffusers import AutoPipelineForText2Image
+from huggingface_hub import snapshot_download
 
 
 MODEL_ID = "stabilityai/sd-turbo"
+MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "sd-turbo"
 
 
 @st.cache_resource(show_spinner="Downloading or loading SD-Turbo...")
+def download_model() -> str:
+    return snapshot_download(repo_id=MODEL_ID, local_dir=MODEL_DIR)
+
+
+@st.cache_resource(show_spinner="Loading SD-Turbo...")
 def load_pipeline() -> tuple[AutoPipelineForText2Image, str]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if device == "cuda" else torch.float32
     pipeline = AutoPipelineForText2Image.from_pretrained(
-        MODEL_ID,
+        download_model(),
         torch_dtype=dtype,
     )
     pipeline.to(device)
@@ -21,6 +29,7 @@ def load_pipeline() -> tuple[AutoPipelineForText2Image, str]:
 
 
 st.set_page_config(page_title="Local Turbo Image Generator", page_icon="🎨")
+download_model()
 st.title("Text to Image with SD-Turbo")
 st.write(
     "Generate an image from a prompt with the Hugging Face "
